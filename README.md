@@ -1,7 +1,7 @@
 # Wealth Secure website
 
 Website for Kassa Venkatesham, Life Insurance and Wealth & Risk Management Professional.
-Plain HTML, CSS and JavaScript. There is no build step.
+Plain HTML, CSS and JavaScript. The source runs as it is; `build.py` prepares the version that goes live.
 
 ## Run it
 
@@ -21,6 +21,22 @@ python3 -m http.server 8000
 | `assets/js/guide-image.js` | The parachuting character as base64 (from `assets/images/guide.webp`) |
 | `assets/images/` | Photo, family, parachute, basket |
 | `assets/fonts/` | Anek Latin (SIL Open Font License) |
+
+## Branches and hosting
+
+- `live` is the branch Cloudflare hosts. `public/` holds the finished website.
+- After any change: run `python3 build.py`, then commit and push `live`, including `public/`.
+
+Cloudflare settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `live` |
+| Build command | leave empty |
+| Deploy command (Workers) | `npx wrangler deploy` |
+| Output directory (only if using Pages) | `public` |
+
+Once the domain is ready, set `SITE_URL` in `build.py`, rebuild and push. This switches on the share image, canonical link and sitemap.
 
 ## Common changes
 

@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kassa Venkatesham | Life insurance and family financial protection</title>
 <meta name="description" content="Kassa Venkatesham helps families plan life insurance, children's education, retirement and wealth protection. Over 15 years in financial services.">
+<meta name="theme-color" content="#FFB870">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Kassa Venkatesham | Life insurance and family financial protection">
+<meta property="og:description" content="Your income protects your family. What protects your income? Work out the cover your family needs.">
+<meta name="twitter:card" content="summary_large_image">
+<!--SITE_URL_TAGS-->
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -73,7 +83,7 @@
 <h2>How much cover does your family need?</h2>
 <p class="lead">Add what your family would have to pay for, then take away what you already have.</p>
 <div class="calc">
-<form id="cf" onsubmit="return false">
+<form id="cf">
 <label>Your family's monthly expenses<output></output><input type="range" name="m" min="10000" max="200000" step="5000" value="40000"></label>
 <label>Years they would need support<output></output><input type="range" name="y" min="5" max="30" step="1" value="15"></label>
 <label>Loans still to be repaid<output></output><input type="range" name="l" min="0" max="10000000" step="100000" value="1500000"></label>
@@ -164,7 +174,7 @@
 <p>This website is for general awareness. It is not an offer of insurance or personal financial advice. Benefits, exclusions and charges depend on the policy you choose, so please read the sales brochure and policy terms carefully before buying.</p><p id="lic"></p></div></footer>
 
 <button type="button" class="btn" id="motion">Play animations</button>
-<div id="guide" aria-hidden="true"><div id="rig"><svg id="lines"></svg><img id="chute" alt="" src="assets/images/parachute.webp"><canvas id="gl" width="600" height="800"></canvas></div><div id="say"></div></div>
+<div id="guide" aria-hidden="true"><canvas id="air"></canvas><div id="rig"><svg id="lines"></svg><img id="chute" alt="" src="assets/images/parachute.webp"><canvas id="gl" width="600" height="800"></canvas></div><div id="say"></div></div>
 
 <script src="assets/js/guide-image.js"></script>
 <script src="assets/js/main.js"></script>
