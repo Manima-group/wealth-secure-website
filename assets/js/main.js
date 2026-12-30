@@ -76,35 +76,61 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);[[gl.TEXTURE_
 gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 draw=t=>{gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
 const b=t%4.3,bl=b<.18?Math.sin(b/.18*Math.PI):0;
-const S={t:still?0:t,vel:still?0:G.v,look:G.look,nod:G.nod,talk:still?0:G.talk,land:G.land,asp:.59,blink:still?0:bl};S.ft=S.t;S.ftalk=S.talk;for(const k in S)gl.uniform1f(U[k],S[k]);
+const S={t:still?0:t,vel:still?0:Math.abs(G.v)+Sky.wind*.25+Sky.wind*Sky.storm*.5,look:G.look,nod:G.nod,talk:still?0:G.talk,land:G.land,asp:.59,blink:still?0:bl};S.ft=S.t;S.ftalk=S.talk;for(const k in S)gl.uniform1f(U[k],S[k]);
 gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0)};draw(0)};im.src=src})();
 
 const guide=$('#guide'),rig=$('#rig'),say=$('#say'),chute=$('#chute'),lines=$('#lines'),wide=matchMedia('(min-width:1080px)');
 const secs=$$('[data-say]');let host=null,typing=0;
-function speak(s){if(G.sec===s)return;G.sec=s;const x=s.dataset.say;clearInterval(typing);G.nod=1;
+function speak(s){if(G.sec===s)return;G.sec=s;say.classList.toggle('lit',s.id==='cover'||s.id==='calc');const x=s.dataset.say;clearInterval(typing);G.nod=1;
 if(still){say.textContent=x;return}let i=0;say.innerHTML='<span></span><span style="opacity:0"></span>';const a=say.firstChild,b=say.lastChild;b.textContent=x;
 typing=setInterval(()=>{i+=2;a.textContent=x.slice(0,i);b.textContent=x.slice(i);G.talk=1;if(i>=x.length)clearInterval(typing)},32)}
-/* rushing air: streaks split around him and clouds pass upward, because he is falling */
-const air=$('#air'),ax=air.getContext('2d');let AW=0,AH=0;
-const rnd=(a,b)=>a+Math.random()*(b-a),wind=Array.from({length:22},(_,i)=>({x:(i+.5)/22,y:rnd(-.2,1.2),l:rnd(.7,1.4),s:rnd(.8,1.3),w:rnd(1.6,3.8),p:rnd(0,6),c:i%4===0})),
-puffs=[{x:.13,y:.25,r:1,s:.9},{x:.84,y:.7,r:.8,s:1.15},{x:.16,y:1.05,r:.65,s:1.35}];
-function sizeAir(){const d=Math.min(2,devicePixelRatio||1);AW=air.clientWidth;AH=air.clientHeight;air.width=AW*d;air.height=AH*d;ax.setTransform(d,0,0,d,0,0)}
-function blow(t,dt,rush){ax.clearRect(0,0,AW,AH);const force=1-G.land;if(still||force<=.01||!AW)return;
-const desk=wide.matches,cx=desk?AW*.5:116,span=desk?AW:232,cy=AH*.52,k=desk?1:.6,sp=(430+Math.abs(G.v)*900+rush*900)*k;
-const fade=y=>Math.max(0,Math.sin(Math.PI*Math.max(0,Math.min(1,y/AH))));
-for(const c of puffs){c.y-=(95+Math.abs(G.v)*260+rush*420)*k*c.s*dt/AH;if(c.y<-.15){c.y=1.15;c.x=Math.random()<.5?rnd(.12,.2):rnd(.78,.85)}
- const x=cx+(c.x-.5)*span,y=c.y*AH,r=c.r*k;ax.globalAlpha=Math.min(1,fade(y)*1.6)*force;ax.fillStyle='#DCE1E8';ax.beginPath();
- for(const[a,b,q]of[[-30,4,15],[-10,-7,22],[16,-2,18],[34,6,12]]){ax.moveTo(x+(a+q)*r,y+b*r);ax.arc(x+a*r,y+b*r,q*r,0,7)}ax.rect(x-32*r,y+2*r,66*r,17*r);ax.fill()}
-/* long tapered currents that part around the body; every fourth one ends in a curl */
-ax.lineCap='round';const tone=G.sec&&G.sec.id==='about'?'255,255,255':'132,146,168';
-for(const w of wind){w.y-=sp*w.s*dt/AH;const L=(150+(Math.abs(G.v)+rush)*130)*w.l*k;if(w.y*AH<-L-40){w.y=1.04+Math.random()*.25;w.x=Math.random()}
- const y0=w.y*AH,b=(w.x-.5)*span*.94,side=b<0?-1:1,at=y=>{const e=(y-cy)/(AH*.25);return cx+b+side*64*k*Math.exp(-e*e)*Math.exp(-Math.abs(b)/(80*k))+Math.sin(y*.013+w.p+t*.8)*9*k};
- const a=.75*fade(y0+L*.4)*force;if(a<.02)continue;const g=ax.createLinearGradient(0,y0-14*k,0,y0+L);g.addColorStop(0,`rgba(${tone},${w.c?.9:0})`);g.addColorStop(.3,`rgba(${tone},.9)`);g.addColorStop(1,`rgba(${tone},0)`);
- ax.strokeStyle=g;ax.globalAlpha=a;ax.lineWidth=w.w*(desk?1:.65);ax.beginPath();ax.moveTo(at(y0+L),y0+L);for(let i=13;i>=0;i--){const y=y0+L*i/14;ax.lineTo(at(y),y)}
- if(w.c){const q=11*k,x=at(y0);for(let n=1;n<=16;n++){const h=n/16*4.6,d=q*(1-n/16*.55);ax.lineTo(x+side*(q-d*Math.cos(h)),y0-d*Math.sin(h))}}
- ax.stroke()}
-ax.globalAlpha=1}
-function rope(){sizeAir();const w=rig.clientWidth,h=rig.clientHeight,ch=chute.offsetHeight||w*.42,fh=cv.isConnected?cv.offsetHeight:h*.73,top=h-fh,W=fh*.59*.95;
+/* ---------- the weather he falls through ----------
+   wind, then rain, then thunder, then all three, then a clear sky and a safe landing.
+   [wind, rain, storm, cloud] for the section in the middle of the screen */
+const STAGES={top:[.6,0,0,.7],meaning:[1,0,0,.9],risk:[.2,1,.0,.9],cover:[.25,.12,1,1],calc:[1,1,1,1],about:[.12,0,0,0],know:[.35,0,0,.5],how:[.35,0,0,.6],faq:[.3,0,0,.5],contact:[0,0,0,0]};
+const Sky={wind:.6,rain:0,storm:0,cloud:.7,dark:0};
+const wx=$('#weather'),cx2=wx.getContext('2d');let WW=0,WH=0,flash=0,bolt=null,nextBolt=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const cloudImg=['assets/images/cloud-light-1.webp','assets/images/cloud-light-2.webp','assets/images/cloud-storm-1.webp','assets/images/cloud-storm-2.webp'].map(u=>{const i=new Image;i.src=u;return i});
+const wind=Array.from({length:30},(_,i)=>({x:(i+.5)/30,y:rnd(-.2,1.2),l:rnd(.7,1.5),s:rnd(.8,1.3),w:rnd(1.4,3.6),p:rnd(0,6),c:i%5===0}));
+const drops=Array.from({length:260},()=>({x:rnd(-.1,1.1),y:Math.random(),z:rnd(.45,1)})),splash=[];
+const drift=[{x:.08,y:.3,r:.9,k:0},{x:.55,y:.95,r:.6,k:1},{x:.93,y:.6,r:.8,k:0},{x:.3,y:1.2,r:.7,k:1}];
+const bank=[{x:-.06,y:.02,r:1.25,k:2},{x:.2,y:-.05,r:1.1,k:3},{x:.46,y:.01,r:1.3,k:2},{x:.72,y:-.04,r:1.15,k:3},{x:.96,y:.03,r:1.3,k:2}];
+function sizeSky(){const d=Math.min(1.5,devicePixelRatio||1);WW=innerWidth;WH=innerHeight;wx.width=WW*d;wx.height=WH*d;cx2.setTransform(d,0,0,d,0,0)}
+/* a jagged main channel with a few thinner branches */
+function makeBolt(){const q=rig.getBoundingClientRect(),mid=q.left+q.width/2,spots=[.06,.12,.24,.36,.5,.66,.78,.9,.97].map(v=>v*WW).filter(v=>Math.abs(v-mid)>q.width*.5),x0=spots[Math.floor(Math.random()*spots.length)],y1=WH*rnd(.5,.85),lines=[];
+ const run=(x,y,end,w,sp)=>{const p=[[x,y]];while(y<end){y+=rnd(12,30);x+=rnd(-sp,sp);p.push([x,y]);if(w>1.6&&Math.random()<.17)run(x,y,y+rnd(50,150),w*.45,sp*1.25)}lines.push({p,w})};
+ run(x0,WH*.12,y1,3.2,17);return{lines,t:0}}
+function weather(t,dt,rush,sec){if(still)return;if(!WW)sizeSky();const c=cx2,want=STAGES[sec.id||'top']||STAGES.top,ease=1-Math.exp(-dt*2.6);
+ ['wind','rain','storm','cloud'].forEach((k,i)=>Sky[k]+=(want[i]-Sky[k])*ease);Sky.dark+=((sec.id==='cover'||sec.id==='calc'?1:0)-Sky.dark)*ease;
+ c.clearRect(0,0,WW,WH);const desk=wide.matches,k=desk?1:.62,box=rig.getBoundingClientRect(),gx=box.left+box.width/2,gy=box.top+box.height*.58,speed=1+Math.abs(G.v)*1.8+rush*1.6;
+ const lane=x=>desk?(x>WW-460?1:.5):.6,D=Sky.dark,mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*D)).join(',');
+ /* white clouds stream upward past him */
+ const calmCloud=Sky.cloud*(1-Math.max(Sky.rain,Sky.storm)*.85);
+ for(const q of drift){q.y-=(70*k*speed*(.6+q.r*.6))*dt/WH;if(q.y<-.25){q.y=1.2;q.x=rnd(0,1)}const im=cloudImg[q.k],w=360*q.r*k;if(im.width&&calmCloud>.02){c.globalAlpha=calmCloud*.95;c.drawImage(im,q.x*WW-w/2,q.y*WH-w*.22,w,w*.444)}}
+ /* the storm front hangs across the top */
+ const front=Math.max(Sky.rain*.55,Sky.storm);if(front>.02)for(const q of bank){const im=cloudImg[q.k],w=Math.max(330,WW*.34)*q.r;if(im.width){c.globalAlpha=front*(.42+.4*D);c.drawImage(im,q.x*WW-w/2+Math.sin(t*.22+q.x*9)*26,58+q.y*WH-w*.13-(1-front)*120,w,w*.444)}}
+ /* wind parts around his body */
+ if(Sky.wind>.02){c.lineCap='round';const tone=mix([128,144,168],[205,218,236]);
+  for(const w of wind){w.y-=430*k*speed*w.s*dt/WH;const L=(150+(Math.abs(G.v)+rush)*120)*w.l*k;if(w.y*WH<-L-40){w.y=1.04+Math.random()*.3;w.x=Math.random()}
+   const y0=w.y*WH,bx=w.x*WW,off=bx-gx,side=off<0?-1:1,R=box.height*.3,at=y=>{const e=(y-gy)/R;return bx+side*66*k*Math.exp(-e*e)*Math.exp(-Math.abs(off)/(80*k))+Math.sin(y*.012+w.p+t*.8)*10*k};
+   const g=c.createLinearGradient(0,y0-12*k,0,y0+L);g.addColorStop(0,`rgba(${tone},${w.c?.85:0})`);g.addColorStop(.3,`rgba(${tone},.85)`);g.addColorStop(1,`rgba(${tone},0)`);
+   c.strokeStyle=g;c.globalAlpha=Sky.wind*lane(bx)*.95;c.lineWidth=w.w*(desk?1:.7);c.beginPath();c.moveTo(at(y0+L),y0+L);for(let i=13;i>=0;i--){const y=y0+L*i/14;c.lineTo(at(y),y)}
+   if(w.c){const q=11*k,x=at(y0);for(let n=1;n<=16;n++){const h=n/16*4.6,d=q*(1-n/16*.55);c.lineTo(x+side*(q-d*Math.cos(h)),y0-d*Math.sin(h))}}c.stroke()}}
+ /* rain: it lands on the canopy, and he stays dry below it */
+ if(Sky.rain>.02){const cb=chute.getBoundingClientRect(),slant=.10+Sky.wind*.22,n=Math.floor(drops.length*(desk?1:.5)*Math.min(1,Sky.rain)),tone=mix([84,102,130],[190,208,232]);c.lineCap='round';
+  for(let pass=0;pass<2;pass++){c.beginPath();for(let i=0;i<n;i++){const d=drops[i];if(!pass){d.y+=(900+500*d.z)*dt/WH*k*1.2;d.x-=slant*(900+500*d.z)*dt/WW*k*1.2;if(d.y>1.05){d.y=-.08;d.x=rnd(0,1.3)}}
+   const x=d.x*WW,y=d.y*WH,u=(x-cb.left)/cb.width,L=(16+16*d.z)*k*1.15;
+   if(u>-.02&&u<1.02&&G.land<.5){const roof=cb.top+cb.height*(.04+1.5*(u-.5)*(u-.5));if(y>roof){if(!pass&&y<roof+34&&splash.length<60&&Math.random()<.7)splash.push({x,y:roof,vx:rnd(-46,46),vy:rnd(-95,-35),a:1});if(y<box.bottom+70)continue}}
+   if((lane(x)===1||!desk)!==!!pass)continue;c.moveTo(x,y);c.lineTo(x+slant*L,y-L)}
+   c.strokeStyle=`rgb(${tone})`;c.lineWidth=pass?1.5:1.2;c.globalAlpha=Sky.rain*(pass?(desk?.62:.42):.32);c.stroke()}
+  c.fillStyle=`rgb(${tone})`;for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.vy+=420*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a-=dt*2.6;if(s.a<=0){splash.splice(i,1);continue}c.globalAlpha=s.a*.9*Sky.rain;c.beginPath();c.arc(s.x,s.y,1.7*k+.3,0,7);c.fill()}}
+ /* thunder: one soft flash at least 3 seconds apart, which is safe for people sensitive to flashing */
+ if(Sky.storm>.6&&t>nextBolt){bolt=makeBolt();flash=1;nextBolt=t+rnd(3.2,5.2);G.nod=1}
+ if(flash>.01){flash*=Math.exp(-dt*4.2);c.globalAlpha=flash*.2*Sky.storm;c.fillStyle='#DCE7FF';c.fillRect(0,0,WW,WH)}
+ if(bolt){bolt.t+=dt;const a=Math.max(0,1-bolt.t/.65);if(a<=0)bolt=null;else{c.lineCap='round';c.lineJoin='round';for(const[m,col,al]of[[7,'#9DBBFF',.16],[3,'#CFE0FF',.4],[1,'#FFFFFF',1]]){c.strokeStyle=col;for(const l of bolt.lines){c.globalAlpha=a*al*Sky.storm;c.lineWidth=l.w*m*(desk?1:.75);c.beginPath();l.p.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}}}}
+ c.globalAlpha=1}
+function rope(){const w=rig.clientWidth,h=rig.clientHeight,ch=chute.offsetHeight||w*.42,fh=cv.isConnected?cv.offsetHeight:h*.73,top=h-fh,W=fh*.59*.95;
 const L=[w/2-W*.27,top+fh*.215],R=[w/2+W*.20,top+fh*.245],pts=[.02,.12,.32,.55,.76,.98],hy=[.70,.86,.96,.97,.9,.68];
 lines.innerHTML=pts.map((p,i)=>{const s=i<3?L:R;return`<path d="M${w*.11+w*.78*p} ${ch*hy[i]}L${s[0]} ${s[1]}"/>`}).join('')}
 let lastS=scrollY,lt=performance.now(),born=null;
@@ -114,17 +140,17 @@ return best}
 function frame(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;if(born===null)born=n;
 const v=(scrollY-lastS)/Math.max(dt,.008)/1400;lastS=scrollY;G.v+=(Math.max(-1.6,Math.min(1.6,v))-G.v)*.08;G.nod=Math.max(0,G.nod-dt*1.1);G.talk=Math.max(0,G.talk-dt*3);G.look+=(G.lookT-G.look)*.06;
 const s=place(),t=n/1000,drop=still?1:Math.min(1,(n-born)/2200),ease=1-Math.pow(1-drop,3);speak(s);
-let prog,tilt=still?0:Math.sin(t*1.05)*4+Math.sin(t*2.7)*.9+G.v*3;
+const gust=Sky.wind*Sky.storm;let prog,tilt=still?0:Math.sin(t*1.05)*(3.4+gust*3)+Math.sin(t*2.7)*(.8+gust*2)+G.v*3;
 if(wide.matches){if(host!==document.body){document.body.append(guide);host=document.body;guide.style.height='';rope()}
  const max=document.documentElement.scrollHeight-innerHeight-($('footer').offsetHeight);prog=Math.max(0,Math.min(1,scrollY/max));
  const k=Math.min(1,(innerHeight-90)/606),end=innerHeight-606*k-6,y0=74,y=y0+(Math.max(y0,end)-y0)*prog,over=Math.max(0,scrollY-max);
- guide.style.transformOrigin='100% 0';guide.style.transform=`translate(${still?0:Math.sin(t*.7)*12*(1-G.land)}px,${-620*(1-ease)+y-over+(still?0:Math.sin(t*1.6)*8*(1-G.land))}px) scale(${k})`;G.land=prog>.985?Math.min(1,G.land+dt*2):Math.max(0,G.land-dt*3)}
+ guide.style.transformOrigin='100% 0';guide.style.transform=`translate(${still?0:Math.sin(t*.7)*12*(1-G.land)}px,${-620*(1-ease)+y-over+(still?0:Math.sin(t*1.6)*8*(1-G.land))}px) scale(${k})`;G.land=s.id==='contact'?Math.min(1,G.land+dt*2):Math.max(0,G.land-dt*3)}
 else{const st=s.querySelector('.strip');if(host!==st){st.append(guide);host=st;rope()}
  const q=st.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-q.top)/(innerHeight*.62)));const e=s===secs[0]?ease:1-Math.pow(1-p,2);
  guide.style.transform='none';rig.style.translate=`0 ${-330*(1-e)}px`;say.style.opacity=still||e>.72?1:0;G.land=s.id==='contact'&&e>.98?Math.min(1,G.land+dt*2):Math.max(0,G.land-dt*3)}
 if(wide.matches){rig.style.translate='';say.style.opacity=ease>.85?1:0}
 rig.style.transform=`rotate(${tilt*(1-G.land)}deg)`;chute.style.transform=still?'':`scale(${1+Math.sin(t*2.3)*.012+G.v*.03},${1-Math.sin(t*2.3)*.02-G.v*.05})`;
-chute.style.opacity=lines.style.opacity=1-G.land;blow(t,dt,1-ease);draw(t);requestAnimationFrame(frame)}
+chute.style.opacity=lines.style.opacity=1-G.land;$('#shade').style.opacity=G.land;if(G.land>0)chute.style.transform=`translate(${G.land*70}px,${G.land*46}px) rotate(${G.land*24}deg) scale(${1-G.land*.15},${1-G.land*.62})`;weather(t,dt,1-ease,s);draw(t);requestAnimationFrame(frame)}
 addEventListener('pointermove',e=>{const q=rig.getBoundingClientRect();G.lookT=Math.max(-1,Math.min(1,(e.clientX-q.left-q.width/2)/500))},{passive:true});
-addEventListener('resize',rope);chute.addEventListener('load',rope);
+addEventListener('resize',()=>{rope();sizeSky()});chute.addEventListener('load',rope);
 setMode(0);calc();$('#cf').addEventListener('input',calc);$('#cf').addEventListener('submit',e=>e.preventDefault());requestAnimationFrame(frame);

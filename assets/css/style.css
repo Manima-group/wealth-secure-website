@@ -1,6 +1,6 @@
 @font-face{font-family:Anek;src:url(../fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
 @font-face{font-family:Anek;src:url(../fonts/anek-latin-rupee.woff2) format("woff2");font-weight:100 800;unicode-range:U+20B9}
-:root{--orange:#FFB870;--peach:#FFE6CF;--mist:#F2F3F5;--line:#D9DCE1;--grey:#666C76;--ink:#343942;--white:#fff;--lane:0px}
+:root{--orange:#FFB870;--peach:#FFE6CF;--mist:#F2F3F5;--line:#D9DCE1;--grey:#565D69;--ink:#343942;--white:#fff;--lane:0px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;font:400 1.125rem/1.55 Anek,system-ui,sans-serif;color:var(--ink);background:var(--white);overflow-x:hidden}
@@ -30,7 +30,6 @@ nav a{text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline
 nav .btn{padding:.75em 1em .65em;font-size:1rem}nav .btn:hover{text-decoration:none}
 /* guide */
 #guide{position:fixed;z-index:20;right:max(14px,calc(50vw - 640px));top:0;width:330px;pointer-events:none;will-change:transform}
-#air{position:absolute;left:-34px;top:-110px;width:398px;height:840px}
 #rig{position:relative;height:486px;width:100%;transform-origin:50% 0}
 #rig canvas,#rig .still{position:absolute;left:50%;bottom:0;height:345px;width:auto;transform:translateX(-50%)}
 #chute{position:absolute;left:11%;top:0;width:78%;transform-origin:50% 100%}
@@ -83,6 +82,21 @@ nav .btn{padding:.75em 1em .65em;font-size:1rem}nav .btn:hover{text-decoration:n
 #motion{display:none;position:fixed;left:16px;bottom:16px;z-index:40;box-shadow:0 6px 24px rgba(52,57,66,.28)}
 .calm #motion{display:block}.calm #again{display:none}
 .calm .sky *{animation:none!important}
+/* the storm he falls through: canvas sits above section backgrounds and below their content */
+#weather{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.calm #weather{display:none}
+main .wrap{position:relative;z-index:2}
+.about .wrap,.facts .wrap{z-index:2}
+.hero{background:linear-gradient(#FBFCFD,#E6EAF0)}
+#meaning{background:linear-gradient(#E6EAF0,#DDE2E9)}
+#risk{background:linear-gradient(#DDE2E9,#C6CDD8)}
+#cover{background:linear-gradient(#C6CDD8,#48505E 110px,#39404C 60%);padding-top:clamp(170px,15vw,220px)}
+#calc{background:linear-gradient(#39404C,#262B34 60%,#2C313B calc(100% - 190px),#8C6F58 calc(100% - 70px),#FFB870);padding-bottom:230px}
+#cover h2,#calc h2,#cover q,#cover .need strong{color:#fff}
+#cover .lead,#calc .lead,#cover .need p,#calc .note{color:#D3D9E2}
+#cover .needs,#cover .need{border-color:rgba(255,255,255,.22)}
+.row,.ledger{border-color:#AEB6C2}
+#say.lit{background:#fff;color:var(--ink)}#say.lit:before{border-bottom-color:#fff}
 /* ledger */
 .ledger{margin-top:2.6rem;border-top:3px solid var(--ink);max-width:760px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:2.2rem}
@@ -153,7 +167,9 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"+";position:absolute;right:6px;top:14px;font-size:1.7rem;font-weight:500}details[open] summary:after{content:"\2212"}
 details p{padding:0 0 22px;color:var(--grey)}
 /* contact */
-.contact{background:linear-gradient(var(--mist),var(--peach));padding-bottom:150px}
+.contact{background:radial-gradient(520px 420px at 84% 120px,#FFF6E6,rgba(255,232,200,.65) 45%,transparent 72%),linear-gradient(#fff,var(--peach));padding-bottom:150px;overflow:hidden}
+.contact:after{content:"";position:absolute;left:-6%;right:-6%;bottom:-150px;height:290px;border-radius:50%;background:linear-gradient(#FFC78C,var(--orange))}
+#shade{position:absolute;left:50%;bottom:-7px;width:190px;height:16px;margin-left:-95px;border-radius:50%;background:radial-gradient(closest-side,rgba(52,57,66,.42),transparent);opacity:0}
 .contact form{margin-top:2.2rem;display:grid;gap:16px;max-width:600px}
 .contact label{font-weight:600}
 .contact input,.contact select,.contact textarea{display:block;width:100%;margin-top:5px;font:400 1.1rem/1.4 Anek,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #8F96A1;border-radius:10px;padding:.72em .85em .6em}
@@ -169,11 +185,13 @@ footer p+p{margin-top:.7rem}footer p{max-width:80ch}
 @media(max-width:1079px){
  .calc,.need{grid-template-columns:minmax(0,1fr)}
  #guide{position:absolute;right:auto;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 16px 0 0}
- #air{left:0;top:0;width:100%;height:100%}
  #rig{flex:0 0 200px;width:200px;height:306px}
  #rig canvas,#rig .still{height:226px}
  #say{flex:1;width:auto;margin:0;min-height:0;font-size:1.06rem;max-width:380px}
  #say:before{left:-9px;top:50%;margin:-10px 0 0;border:10px solid transparent;border-left:0;border-right-color:var(--ink)}
+ #say.lit:before{border-color:transparent;border-right-color:#fff}
+ #shade{width:120px;margin-left:-60px}
+ #cover{padding-top:120px}
  .strip{display:block;position:relative;height:316px;margin:-20px 0 22px}
  .hero{display:block;min-height:0;padding:20px 0 56px}.hero .strip{margin-top:0}
  section{padding-top:36px}
