@@ -6,7 +6,7 @@ const mail=(s,b)=>'mailto:'+SITE.email+'?subject='+encodeURIComponent(s)+'&body=
 /* respect a device that asks for less motion, but let the visitor switch it on */
 let still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.toggle('calm',still);
-$('#motion').onclick=()=>{still=false;document.documentElement.classList.remove('calm');born=null;G.sec=null;fallNow()};
+$('#motion').onclick=()=>{still=false;document.documentElement.classList.remove('calm');born=null;G.sec=null;fallNow();People.play()};
 /* money home */
 const modes=[['Monthly salary','₹60,000','','Left to save','₹11,000','good','The month works, because one person is earning.'],
 ['Monthly salary','₹60,000','off','Short every month','₹49,000','bad','Every bill is still due. The family has to use savings, borrow, sell something or change the children\'s school.'],
@@ -30,6 +30,29 @@ const p=[['Living costs',live,'#F0913A'],['Loans',v('l'),'#666C76'],['Children',
 $('#bar').innerHTML=p.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('');
 $('#key').innerHTML=p.map(x=>`<li style="--c:${x[2]}">${x[0]}<span>${big(x[1])}</span></li>`).join('')+`<li style="--c:#fff">Less what you have<span>${big(v('h'))}</span></li>`;
 $('#mailCalc').href=mail('My cover estimate',`Hello Venkatesham,\n\nI used the calculator on your website.\n\nMonthly expenses: ${r(v('m'))}\nYears of support: ${v('y')}\nLoans: ${big(v('l'))}\nChildren's goals: ${big(v('g'))}\nSavings and cover I have: ${big(v('h'))}\nCover still needed: ${need?big(need):'none'}\n\nPlease contact me to discuss this.\n\nMy name:\nMy phone number:`)}
+/* mission: exactly 10,000 dots gather into 2047 */
+const People=(()=>{const cv=$('#dots'),c=cv.getContext('2d'),N=10000,out=$('#cnt');let P=[],W=0,H=0,d=1,t0=0,raf=0,shown=false;
+const cols=['#FFB05C','#FFFFFF','#4FB477'];
+function layout(){d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*d;cv.height=H*d;
+ const s=document.createElement('canvas');s.width=1000;s.height=Math.round(1000*H/W);const g=s.getContext('2d',{willReadFrequently:true});g.textAlign='center';g.textBaseline='alphabetic';
+ let f=430;g.font=`800 ${f}px Anek,sans-serif`;let m=g.measureText('2047');f*=Math.min(970/m.width,s.height*.94/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent));g.font=`800 ${f}px Anek,sans-serif`;m=g.measureText('2047');
+ const k=970/m.width;g.setTransform(Math.min(k,1.35),0,0,1,500,0);g.fillText('2047',0,s.height/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+ const px=g.getImageData(0,0,s.width,s.height).data;let area=0;for(let i=3;i<px.length;i+=4)if(px[i]>127)area++;
+ /* an even grid inside the numerals, trimmed to 10,000 */
+ let step=Math.sqrt(area/N),pts=[];for(let tries=0;tries<260;tries++){pts=[];let row=0;for(let y=step/2;y<s.height;y+=step,row++)for(let x=(row%2?step:step/2);x<s.width;x+=step)if(px[((y|0)*s.width+(x|0))*4+3]>127)pts.push([x,y]);if(pts.length>=N)break;step*=.9985}
+ const extra=pts.length-N,on=(x,y)=>px[((y|0)*s.width+(x|0))*4+3]>127,e=step*.75,rim=pts.map((p,i)=>i).filter(i=>{const[x,y]=pts[i];return!(on(x-e,y)&&on(x+e,y)&&on(x,y-e)&&on(x,y+e))});
+ const drop=new Set(Array.from({length:Math.max(0,extra)},(_,i)=>rim[Math.floor((i+.5)*rim.length/extra)]));pts=pts.filter((p,i)=>!drop.has(i));
+ const q=W/1000,r=Math.max(.85,step*q*.36);
+ P=pts.map(([x,y])=>{const a=Math.random()*6.283,l=.35+Math.random()*.75;return{x:x*q,y:y*q,sx:W/2+Math.cos(a)*W*l,sy:H/2+Math.sin(a)*H*l*1.3,w:Math.random()*.9+x/1000*.9,c:Math.min(2,y/s.height*3.0|0),r}});
+ const ys=pts.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);P.forEach((p,i)=>p.c=Math.min(2,(pts[i][1]-lo)/(hi-lo)*3|0))}
+function paint(t){c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);let home=0;for(let k=0;k<3;k++){c.fillStyle=cols[k];c.beginPath();for(const p of P){if(p.c!==k)continue;const u=Math.max(0,Math.min(1,(t-p.w)/1.7)),e=1-Math.pow(1-u,4);if(u>=1)home++;const sw=(1-e)*26,x=p.sx+(p.x-p.sx)*e+Math.sin(t*2+p.w*9)*sw,y=p.sy+(p.y-p.sy)*e+Math.cos(t*2+p.w*7)*sw;c.rect(x-p.r,y-p.r,p.r*2,p.r*2)}c.fill()}
+ out.textContent=home.toLocaleString('en-IN');return home===P.length}
+function tick(n){if(!paint((n-t0)/1000))raf=requestAnimationFrame(tick)}
+function play(){if(!P.length)layout();shown=true;cancelAnimationFrame(raf);if(still){paint(99);return}t0=performance.now();raf=requestAnimationFrame(tick)}
+const ready=document.fonts&&document.fonts.load?document.fonts.load('800 100px Anek','2047').catch(()=>0):Promise.resolve();
+ready.then(()=>{layout();if(still||!('IntersectionObserver'in window)){play();return}out.textContent='0';paint(0);const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){play();io.disconnect()}},{threshold:.35});io.observe(cv)});
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;layout();if(shown){cancelAnimationFrame(raf);paint(99)}else paint(0)});
+return{play}})();
 /* contact */
 $('#ct').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements,n=f.name.value.trim(),p=f.phone.value.trim();
 if(!n||p.replace(/\D/g,'').length<10){$('#err').textContent=!n?'Enter your name so I know who is writing.':'Enter a phone number with at least 10 digits.';(n?f.phone:f.name).focus();return}
@@ -81,13 +104,13 @@ gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0)};draw(0)};im.src=src}
 
 const guide=$('#guide'),rig=$('#rig'),say=$('#say'),chute=$('#chute'),lines=$('#lines'),wide=matchMedia('(min-width:1080px)');
 const secs=$$('[data-say]');let host=null,typing=0;
-function speak(s){if(G.sec===s)return;G.sec=s;say.classList.toggle('lit',s.id==='cover'||s.id==='calc');const x=s.dataset.say;clearInterval(typing);G.nod=1;
+function speak(s){if(G.sec===s)return;G.sec=s;say.classList.toggle('lit',/cover|calc|mission/.test(s.id));const x=s.dataset.say;clearInterval(typing);G.nod=1;
 if(still){say.textContent=x;return}let i=0;say.innerHTML='<span></span><span style="opacity:0"></span>';const a=say.firstChild,b=say.lastChild;b.textContent=x;
 typing=setInterval(()=>{i+=2;a.textContent=x.slice(0,i);b.textContent=x.slice(i);G.talk=1;if(i>=x.length)clearInterval(typing)},32)}
 /* ---------- the weather he falls through ----------
    wind, then rain, then thunder, then all three, then a clear sky and a safe landing.
    [wind, rain, storm, cloud] for the section in the middle of the screen */
-const STAGES={top:[.6,0,0,.7],meaning:[1,0,0,.9],risk:[.2,1,.0,.9],cover:[.25,.12,1,1],calc:[1,1,1,1],about:[.12,0,0,0],know:[.35,0,0,.5],how:[.35,0,0,.6],faq:[.3,0,0,.5],contact:[0,0,0,0]};
+const STAGES={top:[.6,0,0,.7],meaning:[1,0,0,.9],risk:[.2,1,.0,.9],cover:[.25,.12,1,1],calc:[1,1,1,1],about:[.12,0,0,0],mission:[.3,0,0,0],know:[.35,0,0,.5],how:[.35,0,0,.6],faq:[.3,0,0,.5],contact:[0,0,0,0]};
 const Sky={wind:.6,rain:0,storm:0,cloud:.7,dark:0};
 const wx=$('#weather'),cx2=wx.getContext('2d');let WW=0,WH=0,flash=0,bolt=null,nextBolt=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -102,7 +125,7 @@ function makeBolt(){const q=rig.getBoundingClientRect(),mid=q.left+q.width/2,spo
  const run=(x,y,end,w,sp)=>{const p=[[x,y]];while(y<end){y+=rnd(12,30);x+=rnd(-sp,sp);p.push([x,y]);if(w>1.6&&Math.random()<.17)run(x,y,y+rnd(50,150),w*.45,sp*1.25)}lines.push({p,w})};
  run(x0,WH*.12,y1,3.2,17);return{lines,t:0}}
 function weather(t,dt,rush,sec){if(still)return;if(!WW)sizeSky();const c=cx2,want=STAGES[sec.id||'top']||STAGES.top,ease=1-Math.exp(-dt*2.6);
- ['wind','rain','storm','cloud'].forEach((k,i)=>Sky[k]+=(want[i]-Sky[k])*ease);Sky.dark+=((sec.id==='cover'||sec.id==='calc'?1:0)-Sky.dark)*ease;
+ ['wind','rain','storm','cloud'].forEach((k,i)=>Sky[k]+=(want[i]-Sky[k])*ease);Sky.dark+=((/cover|calc|mission/.test(sec.id)?1:0)-Sky.dark)*ease;
  c.clearRect(0,0,WW,WH);const desk=wide.matches,k=desk?1:.62,box=rig.getBoundingClientRect(),gx=box.left+box.width/2,gy=box.top+box.height*.58,speed=1+Math.abs(G.v)*1.8+rush*1.6;
  const lane=x=>desk?(x>WW-460?1:.5):.6,D=Sky.dark,mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*D)).join(',');
  /* white clouds stream upward past him */
