@@ -41,14 +41,14 @@ The domain is `wealthrisk.in`. It is set as `SITE_URL` in `build.py`, which adds
 
 ## Common changes
 
-- **Email or IRDAI licence:** edit `SITE` at the top of `main.js`. The licence shows in the footer once filled in. The email also appears in the contact section of `index.html`.
+- **WhatsApp, email or IRDAI licence:** edit `SITE` at the top of `main.js`. The licence shows in the footer once filled in. The phone number and email also appear in `index.html`.
 - **Character's lines:** edit the `data-say` text on each `<section>`.
 - **New character image:** replace `guide.webp`, then regenerate `guide-image.js`.
 
-The contact form opens the visitor's email app. It does not send or store data on a server.
+The contact form opens WhatsApp (or the visitor's email app). It does not send or store data on a server.
 
 ## Before going live
 
 - [ ] Confirm commercial rights for the character and family artwork
 - [ ] Client approves all insurance wording
-- [ ] Add phone or WhatsApp number and IRDAI licence number
+- [ ] Add IRDAI licence number

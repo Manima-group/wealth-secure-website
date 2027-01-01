@@ -1,7 +1,10 @@
 /* Fill these in when you have them; empty values stay hidden. */
-const SITE={email:'kassavenkatesham@gmail.com',licence:''};
+const SITE={email:'kassavenkatesham@gmail.com',whatsapp:'919346393930',licence:''};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 if(SITE.licence)$('#lic').textContent='IRDAI licence: '+SITE.licence;
+const wa=b=>'https://wa.me/'+SITE.whatsapp+'?text='+encodeURIComponent(b);
+$('#chat').href=wa('Hello Venkatesham garu, I saw your website and would like to talk about protecting my family.');
+if('IntersectionObserver'in window)new IntersectionObserver(e=>$('#chat').classList.toggle('away',e[0].isIntersecting),{threshold:.05}).observe($('#ct'));
 const mail=(s,b)=>'mailto:'+SITE.email+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b);
 /* respect a device that asks for less motion, but let the visitor switch it on */
 let still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -29,7 +32,8 @@ $('#need').textContent=need?big(need):'You look covered';
 const p=[['Living costs',live,'#F0913A'],['Loans',v('l'),'#666C76'],['Children',v('g'),'#B4BAC3']];
 $('#bar').innerHTML=p.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('');
 $('#key').innerHTML=p.map(x=>`<li style="--c:${x[2]}">${x[0]}<span>${big(x[1])}</span></li>`).join('')+`<li style="--c:#fff">Less what you have<span>${big(v('h'))}</span></li>`;
-$('#mailCalc').href=mail('My cover estimate',`Hello Venkatesham,\n\nI used the calculator on your website.\n\nMonthly expenses: ${r(v('m'))}\nYears of support: ${v('y')}\nLoans: ${big(v('l'))}\nChildren's goals: ${big(v('g'))}\nSavings and cover I have: ${big(v('h'))}\nCover still needed: ${need?big(need):'none'}\n\nPlease contact me to discuss this.\n\nMy name:\nMy phone number:`)}
+const note=`Hello Venkatesham,\n\nI used the calculator on your website.\n\nMonthly expenses: ${r(v('m'))}\nYears of support: ${v('y')}\nLoans: ${big(v('l'))}\nChildren's goals: ${big(v('g'))}\nSavings and cover I have: ${big(v('h'))}\nCover still needed: ${need?big(need):'none'}\n\nPlease contact me to discuss this.\n\nMy name:`;
+$('#waCalc').href=wa(note);$('#mailCalc').href=mail('My cover estimate',note+'\nMy phone number:')}
 /* mission: exactly 10,000 dots gather into 2047 */
 const People=(()=>{const cv=$('#dots'),c=cv.getContext('2d'),N=10000,out=$('#cnt');let P=[],W=0,H=0,d=1,t0=0,raf=0,shown=false;
 const cols=['#FFB05C','#FFFFFF','#4FB477'];
@@ -54,10 +58,13 @@ ready.then(()=>{layout();if(still||!('IntersectionObserver'in window)){play();re
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;layout();if(shown){cancelAnimationFrame(raf);paint(99)}else paint(0)});
 return{play}})();
 /* contact */
-$('#ct').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements,n=f.name.value.trim(),p=f.phone.value.trim();
-if(!n||p.replace(/\D/g,'').length<10){$('#err').textContent=!n?'Enter your name so I know who is writing.':'Enter a phone number with at least 10 digits.';(n?f.phone:f.name).focus();return}
-$('#err').textContent='';$('#sent').textContent='Your email app should now be open. Press send there to reach me.';
-location.href=mail('Enquiry: '+f.topic.value,`Hello Venkatesham,\n\nI would like to talk about: ${f.topic.value}\n\n${f.msg.value.trim()}\n\nName: ${n}\nPhone: ${p}`)});
+function enquiry(){const f=$('#ct').elements,n=f.name.value.trim(),p=f.phone.value.trim(),bad=p&&p.replace(/\D/g,'').length<10;
+if(!n||bad){$('#err').textContent=!n?'Enter your name so I know who is writing.':'Enter a phone number with at least 10 digits, or leave it empty.';(n?f.phone:f.name).focus();return null}
+$('#err').textContent='';const m=f.msg.value.trim();
+return{topic:f.topic.value,text:`Hello Venkatesham garu,\n\nI would like to talk about: ${f.topic.value}${m?'\n\n'+m:''}\n\nName: ${n}${p?'\nPhone: '+p:''}`}}
+$('#ct').addEventListener('submit',e=>{e.preventDefault();const q=enquiry();if(!q)return;const u=wa(q.text),w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u;
+$('#sent').textContent='WhatsApp should now be open. Press send there to reach me.'});
+$('#byMail').onclick=()=>{const q=enquiry();if(!q)return;location.href=mail('Enquiry: '+q.topic,q.text);$('#sent').textContent='Your email app should now be open. Press send there to reach me.'};
 
 /* ---------- the guide: the supplied character, bent live on a WebGL mesh ---------- */
 const G={y:-1,v:0,sway:0,nod:0,talk:0,look:0,lookT:0,land:0,sec:null};
