@@ -3,9 +3,9 @@ import hashlib
 import shutil
 from pathlib import Path
 
-# Set this once the domain is bought, for example "https://www.example.com", then rebuild.
+# The live address. Rebuild after changing it.
 # It adds the canonical link, the WhatsApp/Facebook share image and the sitemap.
-SITE_URL = ""
+SITE_URL = "https://wealthrisk.in"
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "public"

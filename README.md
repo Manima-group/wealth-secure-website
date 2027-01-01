@@ -36,7 +36,7 @@ Cloudflare settings:
 | Deploy command (Workers) | `npx wrangler deploy` |
 | Output directory (only if using Pages) | `public` |
 
-Once the domain is ready, set `SITE_URL` in `build.py`, rebuild and push. This switches on the share image, canonical link and sitemap.
+The domain is `wealthrisk.in`. It is set as `SITE_URL` in `build.py`, which adds the share image, canonical link and sitemap.
 
 ## Common changes
 
