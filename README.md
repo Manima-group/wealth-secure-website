@@ -24,7 +24,8 @@ python3 -m http.server 8000
 
 ## Branches and hosting
 
-- `live` is the branch Cloudflare hosts. `public/` holds the finished website.
+- The website is live at https://wealthrisk.in, hosted on Cloudflare Workers.
+- Every push to `live` is published there automatically. `public/` holds the finished website.
 - After any change: run `python3 build.py`, then commit and push `live`, including `public/`.
 
 Cloudflare settings:
